@@ -60,7 +60,6 @@ class _UpgradePlanScreenState extends State<UpgradePlanScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Premium preview
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(24),
@@ -122,7 +121,7 @@ class _UpgradePlanScreenState extends State<UpgradePlanScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Monthly Plan
+
                   InkWell(
                     onTap: () => _showPaymentToast(
                       AppStrings.monthlyPlan(_currentLanguage),
@@ -176,7 +175,7 @@ class _UpgradePlanScreenState extends State<UpgradePlanScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Yearly Plan (Recommended)
+
                   InkWell(
                     onTap: () => _showPaymentToast(
                       AppStrings.yearlyPlan(_currentLanguage),
@@ -270,7 +269,7 @@ class _UpgradePlanScreenState extends State<UpgradePlanScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  // Free Version section
+
                   Text(
                     AppStrings.freeVersion(_currentLanguage),
                     style: const TextStyle(

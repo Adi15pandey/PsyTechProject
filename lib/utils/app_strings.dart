@@ -1,7 +1,6 @@
 import '../models/app_language.dart';
 
 class AppStrings {
-  // Welcome Screen
   static String welcomeTitle(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'सुविचार' : 'Suvichar';
   static String welcomeSubtitle(AppLanguage lang) => lang == AppLanguage.hindi
@@ -15,8 +14,6 @@ class AppStrings {
   static String phoneError(AppLanguage lang) => lang == AppLanguage.hindi
       ? 'कृपया 10 अंकों का मोबाइल नंबर दर्ज करें'
       : 'Please enter 10 digit mobile number';
-
-  // OTP Screen
   static String otpTitle(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'OTP सत्यापन' : 'OTP Verification';
   static String otpSubtitle(AppLanguage lang, String phone) =>
@@ -33,8 +30,6 @@ class AppStrings {
   static String otpError(AppLanguage lang) => lang == AppLanguage.hindi
       ? 'कृपया 6 अंकों का OTP दर्ज करें'
       : 'Please enter 6 digit OTP';
-
-  // Purpose Selection
   static String purposeTitle(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'उद्देश्य चुनें' : 'Choose Purpose';
   static String purposeSubtitle(AppLanguage lang) => lang == AppLanguage.hindi
@@ -47,8 +42,6 @@ class AppStrings {
   static String purposeError(AppLanguage lang) => lang == AppLanguage.hindi
       ? 'कृपया एक विकल्प चुनें'
       : 'Please select an option';
-
-  // Profile Setup
   static String profileTitle(AppLanguage lang, bool isPersonal) =>
       lang == AppLanguage.hindi
       ? (isPersonal ? 'प्रोफ़ाइल सेटअप' : 'व्यापार प्रोफ़ाइल सेटअप')
@@ -83,8 +76,6 @@ class AppStrings {
             ? 'कृपया अपना नाम दर्ज करें'
             : 'कृपया व्यापार का नाम दर्ज करें')
       : (isPersonal ? 'Please enter your name' : 'Please enter business name');
-
-  // Main Screen
   static String nextButton(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'अगला' : 'Next';
   static String shareButton(AppLanguage lang) =>
@@ -99,8 +90,6 @@ class AppStrings {
       lang == AppLanguage.hindi ? 'डाउनलोड विकल्प' : 'Download Options';
   static String editButton(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'संपादित करें' : 'Edit';
-
-  // Category Labels (Hindi labels stay same, English translations)
   static String getCategoryLabel(String hindiLabel, AppLanguage lang) {
     if (lang == AppLanguage.hindi) return hindiLabel;
 
@@ -115,7 +104,6 @@ class AppStrings {
     return translations[hindiLabel] ?? hindiLabel;
   }
 
-  // Profile Screen
   static String profileScreenTitle(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'प्रोफ़ाइल' : 'Profile';
   static String editProfileButton(AppLanguage lang) =>
@@ -130,8 +118,6 @@ class AppStrings {
       lang == AppLanguage.hindi ? 'नाम नहीं' : 'No Name';
   static String noBusinessName(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'व्यापार का नाम नहीं' : 'No Business Name';
-
-  // Edit Design Screen
   static String editDesignTitle(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'डिज़ाइन संपादित करें' : 'Edit Design';
   static String saveButton(AppLanguage lang) =>
@@ -175,8 +161,6 @@ class AppStrings {
       lang == AppLanguage.hindi ? 'रद्द करें' : 'Cancel';
   static String upgradeButton(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'अपग्रेड करें' : 'Upgrade';
-
-  // Profile Setup - Additional strings
   static String galleryPermissionError(AppLanguage lang) =>
       lang == AppLanguage.hindi
       ? 'कृपया गैलरी की अनुमति दें'
@@ -191,8 +175,6 @@ class AppStrings {
       lang == AppLanguage.hindi ? 'गैलरी से चुनें' : 'Choose from Gallery';
   static String takeFromCamera(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'कैमरा से लें' : 'Take from Camera';
-
-  // Upgrade Plan Screen
   static String premiumPreview(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'प्रीमियम पूर्वावलोकन' : 'Premium Preview';
   static String chooseYourPlan(AppLanguage lang) =>

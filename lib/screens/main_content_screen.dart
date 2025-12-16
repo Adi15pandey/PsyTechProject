@@ -72,7 +72,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
 
   Future<void> _shareQuote() async {
     if (_user?.isPremium != true) {
-      // Free version - share original template without branding
       try {
         final imagePath = QuoteImages.getQuoteForCategory(
           _selectedCategory,
@@ -154,7 +153,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
 
   Future<Uint8List> _getQuoteBytes() async {
     if (_user?.isPremium != true) {
-      // Free version - download original template without branding
       final imagePath = QuoteImages.getQuoteForCategory(
         _selectedCategory,
         _currentQuoteIndex,
@@ -162,7 +160,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
       final ByteData data = await rootBundle.load(imagePath);
       return data.buffer.asUint8List();
     } else {
-      // Premium - download with branding
       final capturedBytes = await _captureQuote();
       if (capturedBytes == null) {
         throw Exception('Failed to capture quote');
@@ -173,7 +170,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
 
   Future<void> _downloadToPhone() async {
     try {
-      // Request photos permission
       if (Platform.isAndroid) {
         final status = await Permission.photos.status;
         if (!status.isGranted) {
@@ -197,7 +193,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
 
       final bytes = await _getQuoteBytes();
 
-      // Save to gallery using gal package
       final tempDir = await getTemporaryDirectory();
       final file = File(
         '${tempDir.path}/quote_${DateTime.now().millisecondsSinceEpoch}.png',
@@ -316,7 +311,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
       ),
       body: Column(
         children: [
-          // Category pills
           Container(
             height: 70,
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -365,7 +359,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
               },
             ),
           ),
-          // Quote display area
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -405,7 +398,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
               ),
             ),
           ),
-          // Next button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: ElevatedButton.icon(
@@ -433,7 +425,6 @@ class _MainContentScreenState extends State<MainContentScreen> {
               ),
             ),
           ),
-          // Action buttons
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
             child: Row(
@@ -490,7 +481,7 @@ class _MainContentScreenState extends State<MainContentScreen> {
                         style: const TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                          fontSize: 12,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(

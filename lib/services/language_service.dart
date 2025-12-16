@@ -15,7 +15,7 @@ class LanguageService {
     if (languageCode == 'hi') {
       return AppLanguage.hindi;
     }
-    return AppLanguage.english; // Default to English
+    return AppLanguage.english;
   }
 
   Future<bool> isHindi() async {

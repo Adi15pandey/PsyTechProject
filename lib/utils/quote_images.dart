@@ -23,22 +23,20 @@ class QuoteImages {
     'assets/images/templates/Quote JPEGS/19.jpg',
     'assets/images/templates/Quote JPEGS/20.jpg',
   ];
-
-  // Map categories to quote indices (distributing 20 quotes across 6 categories)
   static List<int> getQuoteIndicesForCategory(QuoteCategory category) {
     switch (category) {
       case QuoteCategory.goodMorning:
-        return [0, 1, 2, 3]; // 4 quotes
+        return [0, 1, 2, 3];
       case QuoteCategory.motivational:
-        return [4, 5, 6, 7]; // 4 quotes
+        return [4, 5, 6, 7];
       case QuoteCategory.shayari:
-        return [8, 9, 10]; // 3 quotes
+        return [8, 9, 10];
       case QuoteCategory.religious:
-        return [11, 12, 13]; // 3 quotes
+        return [11, 12, 13];
       case QuoteCategory.love:
-        return [14, 15, 16]; // 3 quotes
+        return [14, 15, 16];
       case QuoteCategory.festival:
-        return [17, 18, 19]; // 3 quotes
+        return [17, 18, 19];
     }
   }
 

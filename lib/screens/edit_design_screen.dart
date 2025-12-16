@@ -172,7 +172,6 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Name input (editable)
           TextField(
             controller: _nameController,
             decoration: InputDecoration(
@@ -184,7 +183,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          // Photo upload (editable)
+
           Text(
             AppStrings.photoLabel(_currentLanguage),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -217,7 +216,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          // Show Date toggle (editable)
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -236,7 +235,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ],
           ),
           const Divider(height: 32),
-          // Locked fields
+
           _buildLockedField(
             AppStrings.aboutYourself(_currentLanguage),
             AppStrings.aboutYourselfDesc(_currentLanguage),
@@ -258,7 +257,6 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Business name input (editable)
           TextField(
             controller: _nameController,
             decoration: InputDecoration(
@@ -270,7 +268,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          // Logo upload (editable)
+
           Text(
             AppStrings.logoLabel(_currentLanguage),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -301,7 +299,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          // Show Date toggle (editable)
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -320,7 +318,7 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
             ],
           ),
           const Divider(height: 32),
-          // Locked fields
+
           _buildLockedField(
             AppStrings.aboutYourself(_currentLanguage),
             AppStrings.aboutYourselfDesc(_currentLanguage),

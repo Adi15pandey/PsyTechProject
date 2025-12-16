@@ -53,13 +53,12 @@ class _QuoteDisplayWidgetState extends State<QuoteDisplayWidget>
       key: _renderKey,
       child: Stack(
         children: [
-          // Base quote image
           Image.asset(
             widget.quoteImagePath,
             fit: BoxFit.cover,
             width: double.infinity,
           ),
-          // Date badge (top-left)
+
           if (widget.showDate)
             Positioned(
               top: 16,
@@ -91,7 +90,7 @@ class _QuoteDisplayWidgetState extends State<QuoteDisplayWidget>
                 ),
               ),
             ),
-          // User name overlay (center-top area)
+
           if (widget.userName != null)
             Positioned(
               top: 80,
@@ -126,7 +125,7 @@ class _QuoteDisplayWidgetState extends State<QuoteDisplayWidget>
                 ),
               ),
             ),
-          // User photo with glow effect (bottom-left)
+
           if (widget.userImagePath != null)
             Positioned(
               bottom: 16,

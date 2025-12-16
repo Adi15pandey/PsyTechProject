@@ -53,7 +53,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Profile Info Section
             Container(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -128,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const Divider(),
-            // Downloaded Quotes Section
+
             Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(

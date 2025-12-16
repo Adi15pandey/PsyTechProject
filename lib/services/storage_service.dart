@@ -5,8 +5,6 @@ import '../models/user_model.dart';
 class StorageService {
   static const String _userKey = 'user_data';
   static const String _downloadedQuotesKey = 'downloaded_quotes';
-
-  // User Data
   Future<void> saveUser(UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
@@ -26,7 +24,6 @@ class StorageService {
     await prefs.remove(_userKey);
   }
 
-  // Downloaded Quotes
   Future<void> saveDownloadedQuote(String quotePath) async {
     final prefs = await SharedPreferences.getInstance();
     final quotes = await getDownloadedQuotes();
@@ -39,7 +36,6 @@ class StorageService {
     return prefs.getStringList(_downloadedQuotesKey) ?? [];
   }
 
-  // Check if user is logged in
   Future<bool> isLoggedIn() async {
     final user = await getUser();
     return user != null && user.phoneNumber.isNotEmpty;

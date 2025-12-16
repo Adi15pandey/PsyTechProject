@@ -65,7 +65,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   ),
                 ),
                 const SizedBox(height: 48),
-                // English Option
+
                 _LanguageCard(
                   title: 'English',
                   subtitle: 'Continue in English',
@@ -73,7 +73,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   onTap: () => _selectLanguage(AppLanguage.english),
                 ),
                 const SizedBox(height: 16),
-                // Hindi Option
+
                 _LanguageCard(
                   title: 'हिंदी',
                   subtitle: 'हिंदी में जारी रखें',

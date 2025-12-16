@@ -72,7 +72,7 @@ class _OTPScreenState extends State<OTPScreen> {
 
   void _verifyOTP() {
     String otp = _controllers.map((c) => c.text).join();
-    // Mock OTP verification - any 6-digit code works
+
     if (otp.length == 6) {
       Navigator.pushReplacement(
         context,

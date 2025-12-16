@@ -51,7 +51,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _pickImage() async {
-    // Request permission
     var status = await Permission.photos.status;
     if (!status.isGranted) {
       status = await Permission.photos.request();
@@ -302,7 +301,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 onPressed: _isLoading
                     ? null
                     : () {
-                        // Skip to main screen
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(

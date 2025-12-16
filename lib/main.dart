@@ -44,8 +44,6 @@ class _SplashScreenState extends State<SplashScreen> {
     final isLoggedIn = await storageService.isLoggedIn();
 
     if (mounted) {
-      // If user is logged in, go to main screen
-      // Otherwise, show language selection first (this will only happen on first launch)
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
