@@ -91,6 +91,12 @@ class AppStrings {
       lang == AppLanguage.hindi ? 'शेयर करें' : 'Share';
   static String downloadButton(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'डाउनलोड' : 'Download';
+  static String downloadToPhone(AppLanguage lang) =>
+      lang == AppLanguage.hindi ? 'फोन में सेव करें' : 'Save to Phone';
+  static String downloadToApp(AppLanguage lang) =>
+      lang == AppLanguage.hindi ? 'ऐप में सेव करें' : 'Save to App';
+  static String downloadOptionsTitle(AppLanguage lang) =>
+      lang == AppLanguage.hindi ? 'डाउनलोड विकल्प' : 'Download Options';
   static String editButton(AppLanguage lang) =>
       lang == AppLanguage.hindi ? 'संपादित करें' : 'Edit';
 

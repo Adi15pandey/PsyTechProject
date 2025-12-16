@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:gal/gal.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../models/app_language.dart';
 import '../services/language_service.dart';
 import '../utils/app_strings.dart';
@@ -108,7 +110,130 @@ class _MainContentScreenState extends State<MainContentScreen> {
     }
   }
 
-  Future<void> _downloadQuote() async {
+  void _showDownloadOptions() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppStrings.downloadOptionsTitle(_currentLanguage)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.phone_android, color: Colors.purple),
+              title: Text(AppStrings.downloadToPhone(_currentLanguage)),
+              subtitle: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'गैलरी में दिखाई देगा'
+                    : 'Will appear in gallery',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _downloadToPhone();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.folder, color: Colors.purple),
+              title: Text(AppStrings.downloadToApp(_currentLanguage)),
+              subtitle: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'ऐप के प्रोफ़ाइल में दिखाई देगा'
+                    : 'Will appear in app profile',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _downloadToApp();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<Uint8List> _getQuoteBytes() async {
+    if (_user?.isPremium != true) {
+      // Free version - download original template without branding
+      final imagePath = QuoteImages.getQuoteForCategory(
+        _selectedCategory,
+        _currentQuoteIndex,
+      );
+      final ByteData data = await rootBundle.load(imagePath);
+      return data.buffer.asUint8List();
+    } else {
+      // Premium - download with branding
+      final capturedBytes = await _captureQuote();
+      if (capturedBytes == null) {
+        throw Exception('Failed to capture quote');
+      }
+      return capturedBytes;
+    }
+  }
+
+  Future<void> _downloadToPhone() async {
+    try {
+      // Request photos permission
+      if (Platform.isAndroid) {
+        final status = await Permission.photos.status;
+        if (!status.isGranted) {
+          final result = await Permission.photos.request();
+          if (!result.isGranted) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    _currentLanguage == AppLanguage.hindi
+                        ? 'गैलरी की अनुमति आवश्यक है'
+                        : 'Gallery permission is required',
+                  ),
+                ),
+              );
+            }
+            return;
+          }
+        }
+      }
+
+      final bytes = await _getQuoteBytes();
+
+      // Save to gallery using gal package
+      final tempDir = await getTemporaryDirectory();
+      final file = File(
+        '${tempDir.path}/quote_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(bytes);
+
+      await Gal.putImage(file.path);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _currentLanguage == AppLanguage.hindi
+                  ? 'फोन में सेव कर दिया गया'
+                  : 'Saved to phone gallery',
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _currentLanguage == AppLanguage.hindi
+                  ? 'त्रुटि: $e'
+                  : 'Error: $e',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _downloadToApp() async {
     try {
       final directory = await getApplicationDocumentsDirectory();
       final downloadsDir = Directory('${directory.path}/Downloads');
@@ -116,28 +241,7 @@ class _MainContentScreenState extends State<MainContentScreen> {
         await downloadsDir.create(recursive: true);
       }
 
-      Uint8List bytes;
-      if (_user?.isPremium != true) {
-        // Free version - download original template without branding
-        final imagePath = QuoteImages.getQuoteForCategory(
-          _selectedCategory,
-          _currentQuoteIndex,
-        );
-        final ByteData data = await rootBundle.load(imagePath);
-        bytes = data.buffer.asUint8List();
-      } else {
-        // Premium - download with branding
-        final capturedBytes = await _captureQuote();
-        if (capturedBytes == null) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Failed to capture quote')),
-            );
-          }
-          return;
-        }
-        bytes = capturedBytes;
-      }
+      final bytes = await _getQuoteBytes();
 
       final file = File(
         '${downloadsDir.path}/quote_${DateTime.now().millisecondsSinceEpoch}.png',
@@ -151,20 +255,31 @@ class _MainContentScreenState extends State<MainContentScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              _user?.isPremium == true
-                  ? 'Quote downloaded successfully'
-                  : 'Quote downloaded (without branding)',
+              _currentLanguage == AppLanguage.hindi
+                  ? 'ऐप में सेव कर दिया गया'
+                  : 'Saved to app',
             ),
+            backgroundColor: Colors.green,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error downloading: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _currentLanguage == AppLanguage.hindi
+                  ? 'त्रुटि: $e'
+                  : 'Error: $e',
+            ),
+          ),
+        );
       }
     }
+  }
+
+  Future<void> _downloadQuote() async {
+    _showDownloadOptions();
   }
 
   String? _getUserName() {

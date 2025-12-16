@@ -52,6 +52,9 @@ dependencies:
   # Sharing
   share_plus: ^7.2.1
   
+  # Save to gallery
+  gal: ^2.0.2
+  
   # Phone number
   country_code_picker: ^3.0.0
 
