@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'screens/main_content_screen.dart';
 import 'screens/language_selection_screen.dart';
 import 'services/storage_service.dart';
+import 'services/api_service.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ApiService.initialize();
   runApp(const MyApp());
 }
 

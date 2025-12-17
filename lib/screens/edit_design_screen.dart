@@ -4,8 +4,10 @@ import 'package:image_picker/image_picker.dart';
 import '../models/user_model.dart';
 import '../models/app_language.dart';
 import '../services/storage_service.dart';
+import '../services/api_service.dart';
 import '../services/language_service.dart';
 import '../utils/app_strings.dart';
+import '../utils/image_helper.dart';
 import 'upgrade_plan_screen.dart';
 import 'main_content_screen.dart';
 
@@ -62,8 +64,45 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
     );
 
     if (image != null) {
+      final file = File(image.path);
+      final fileName = file.path.split('/').last;
+      final extension = fileName.split('.').last.toLowerCase();
+      
+      if (!['jpeg', 'jpg', 'png', 'gif', 'webp'].contains(extension)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'कृपया एक वैध छवि चुनें (JPEG, PNG, GIF, WEBP)'
+                    : 'Please select a valid image (JPEG, PNG, GIF, WEBP)',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
+      final fileSize = await file.length();
+      const maxSize = 5 * 1024 * 1024;
+      
+      if (fileSize > maxSize) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'फ़ाइल आकार 5MB से कम होना चाहिए'
+                    : 'File size must be less than 5MB',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      
       setState(() {
-        _selectedImage = File(image.path);
+        _selectedImage = file;
       });
     }
   }
@@ -99,30 +138,64 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
   Future<void> _saveChanges() async {
     if (_user == null) return;
 
-    final storageService = StorageService();
-    UserModel updatedUser;
+    try {
+      UserModel updatedUser;
 
-    if (_user!.purpose == UserPurpose.personal) {
-      updatedUser = _user!.copyWith(
-        name: _nameController.text.trim(),
-        profileImagePath: _selectedImage?.path ?? _user!.profileImagePath,
-        showDate: _showDate,
-      );
-    } else {
-      updatedUser = _user!.copyWith(
-        businessName: _nameController.text.trim(),
-        logoPath: _selectedImage?.path ?? _user!.logoPath,
-        showDate: _showDate,
-      );
-    }
+      if (_user!.purpose == UserPurpose.personal) {
+        updatedUser = _user!.copyWith(
+          name: _nameController.text.trim(),
+          showDate: _showDate,
+        );
+      } else {
+        updatedUser = _user!.copyWith(
+          businessName: _nameController.text.trim(),
+          showDate: _showDate,
+        );
+      }
 
-    await storageService.saveUser(updatedUser);
+      File? imageFile;
+      if (_user!.purpose == UserPurpose.personal) {
+        imageFile = _selectedImage;
+      } else {
+        imageFile = _selectedImage;
+      }
 
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const MainContentScreen()),
+      final savedUser = await ApiService.updateUserProfile(
+        updatedUser,
+        profileImage:
+            _user!.purpose == UserPurpose.personal ? imageFile : null,
+        logo: _user!.purpose == UserPurpose.business ? imageFile : null,
       );
+
+      if (savedUser != null) {
+        final storageService = StorageService();
+        await storageService.saveUser(savedUser);
+        if (mounted) {
+          setState(() {
+            _user = savedUser;
+            _selectedImage = null;
+          });
+        }
+      }
+
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const MainContentScreen()),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _currentLanguage == AppLanguage.hindi
+                  ? 'त्रुटि: कृपया पुनः प्रयास करें'
+                  : 'Error: Please try again',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -205,9 +278,12 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
                   : _user!.profileImagePath != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        File(_user!.profileImagePath!),
+                      child: ImageHelper.buildImage(
+                        _user!.profileImagePath,
                         fit: BoxFit.cover,
+                        placeholder: const Center(
+                          child: Icon(Icons.add_photo_alternate, size: 48),
+                        ),
                       ),
                     )
                   : const Center(
@@ -290,9 +366,12 @@ class _EditDesignScreenState extends State<EditDesignScreen> {
                   : _user!.logoPath != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        File(_user!.logoPath!),
+                      child: ImageHelper.buildImage(
+                        _user!.logoPath,
                         fit: BoxFit.cover,
+                        placeholder: const Center(
+                          child: Icon(Icons.business, size: 48),
+                        ),
                       ),
                     )
                   : const Center(child: Icon(Icons.business, size: 48)),

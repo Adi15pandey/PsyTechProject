@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import '../models/app_language.dart';
 import '../services/language_service.dart';
+import '../services/api_service.dart';
 import '../utils/app_strings.dart';
 import 'otp_screen.dart';
 
@@ -37,18 +38,66 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.dispose();
   }
 
-  void _continue() {
-    if (_phoneController.text.length == 10) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              OTPScreen(phoneNumber: '$countryCode${_phoneController.text}'),
-        ),
-      );
-    } else {
+  Future<void> _continue() async {
+    if (_phoneController.text.length != 10) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppStrings.phoneError(_currentLanguage))),
+      );
+      return;
+    }
+
+    final phoneNumber = '$countryCode${_phoneController.text}';
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      final response = await ApiService.sendOTP(phoneNumber);
+
+      if (!mounted) return;
+
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+
+      if (response['success'] == true) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OTPScreen(phoneNumber: phoneNumber),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              response['error'] ??
+                  response['message'] ??
+                  AppStrings.phoneError(_currentLanguage),
+            ),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _currentLanguage == AppLanguage.hindi
+                ? 'त्रुटि: ${e.toString()}'
+                : 'Error: ${e.toString()}',
+          ),
+          duration: const Duration(seconds: 4),
+        ),
       );
     }
   }

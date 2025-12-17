@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../models/app_language.dart';
 import '../services/storage_service.dart';
+import '../services/api_service.dart';
 import '../services/language_service.dart';
 import '../utils/app_strings.dart';
+import '../utils/image_helper.dart';
 import 'edit_design_screen.dart';
+import 'language_selection_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -38,6 +41,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  Future<void> _handleLogout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          _currentLanguage == AppLanguage.hindi
+              ? 'लॉगआउट करें?'
+              : 'Logout?',
+        ),
+        content: Text(
+          _currentLanguage == AppLanguage.hindi
+              ? 'क्या आप लॉगआउट करना चाहते हैं?'
+              : 'Are you sure you want to logout?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              _currentLanguage == AppLanguage.hindi ? 'रद्द करें' : 'Cancel',
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(
+              _currentLanguage == AppLanguage.hindi ? 'लॉगआउट' : 'Logout',
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      try {
+        final storageService = StorageService();
+        await storageService.clearUser();
+        await ApiService.logout();
+
+        if (mounted) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const LanguageSelectionScreen(),
+            ),
+            (route) => false,
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'त्रुटि: ${e.toString()}'
+                    : 'Error: ${e.toString()}',
+              ),
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_user == null) {
@@ -62,10 +131,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     backgroundColor: Colors.purple.shade100,
                     backgroundImage: _user!.purpose == UserPurpose.personal
                         ? (_user!.profileImagePath != null
-                              ? FileImage(File(_user!.profileImagePath!))
+                              ? ImageHelper.buildImageProvider(_user!.profileImagePath)
                               : null)
                         : (_user!.logoPath != null
-                              ? FileImage(File(_user!.logoPath!))
+                              ? ImageHelper.buildImageProvider(_user!.logoPath)
                               : null),
                     child: _user!.purpose == UserPurpose.personal
                         ? (_user!.profileImagePath == null
@@ -101,13 +170,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
+                    onPressed: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const EditDesignScreen(),
                         ),
-                      ).then((_) => _loadData());
+                      );
+                      _loadData();
                     },
                     icon: const Icon(Icons.edit),
                     label: Text(AppStrings.editProfileButton(_currentLanguage)),
@@ -118,6 +188,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         horizontal: 32,
                         vertical: 12,
                       ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _handleLogout,
+                    icon: const Icon(Icons.logout),
+                    label: Text(
+                      _currentLanguage == AppLanguage.hindi
+                          ? 'लॉगआउट'
+                          : 'Logout',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 12,
+                      ),
+                      side: const BorderSide(color: Colors.red),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

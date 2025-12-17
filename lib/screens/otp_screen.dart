@@ -2,9 +2,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/app_language.dart';
+import '../models/user_model.dart';
 import '../services/language_service.dart';
+import '../services/api_service.dart';
+import '../services/storage_service.dart';
 import '../utils/app_strings.dart';
 import 'purpose_selection_screen.dart';
+import 'main_content_screen.dart';
 
 class OTPScreen extends StatefulWidget {
   final String phoneNumber;
@@ -70,34 +74,113 @@ class _OTPScreenState extends State<OTPScreen> {
     });
   }
 
-  void _verifyOTP() {
+  Future<void> _verifyOTP() async {
     String otp = _controllers.map((c) => c.text).join();
 
-    if (otp.length == 6) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              PurposeSelectionScreen(phoneNumber: widget.phoneNumber),
-        ),
-      );
-    } else {
+    if (otp.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppStrings.otpError(_currentLanguage))),
       );
+      return;
+    }
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      final response = await ApiService.verifyOTP(widget.phoneNumber, otp);
+
+      if (!mounted) return;
+      Navigator.pop(context);
+
+      if (response['success'] == true) {
+        final userData = response['user'] as Map<String, dynamic>?;
+        final isNewUser = response['isNewUser'] == true;
+
+        if (userData != null) {
+          final storageService = StorageService();
+          final user = UserModel.fromJson(userData);
+          await storageService.saveUser(user);
+        }
+
+        if (!mounted) return;
+        if (isNewUser) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) =>
+                  PurposeSelectionScreen(phoneNumber: widget.phoneNumber),
+            ),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const MainContentScreen(),
+            ),
+          );
+        }
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              response['error'] ?? AppStrings.otpError(_currentLanguage),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _currentLanguage == AppLanguage.hindi
+                  ? 'त्रुटि: ${e.toString()}'
+                  : 'Error: ${e.toString()}',
+            ),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     }
   }
 
-  void _resendOTP() {
+  Future<void> _resendOTP() async {
     if (_canResend) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${AppStrings.resendText(_currentLanguage)} - ${_currentLanguage == AppLanguage.hindi ? 'OTP फिर से भेजा गया' : 'OTP resent'}',
-          ),
-        ),
-      );
-      _startTimer();
+      try {
+        final response = await ApiService.sendOTP(widget.phoneNumber);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                response['success'] == true
+                    ? '${AppStrings.resendText(_currentLanguage)} - ${_currentLanguage == AppLanguage.hindi ? 'OTP फिर से भेजा गया' : 'OTP resent'}'
+                    : (response['error'] ?? 'Failed to resend OTP'),
+              ),
+            ),
+          );
+        }
+        _startTimer();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _currentLanguage == AppLanguage.hindi
+                    ? 'त्रुटि: कृपया पुनः प्रयास करें'
+                    : 'Error: Please try again',
+              ),
+            ),
+          );
+        }
+      }
     }
   }
 
